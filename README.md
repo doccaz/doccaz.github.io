@@ -52,6 +52,7 @@ Personal projects portal — a static GitHub Pages site listing all open source 
 |---|---|
 | [nfs-server-bci](https://github.com/doccaz/nfs-server-bci) | Containerized NFS server on SUSE BCI for Kubernetes persistent storage |
 | [eks-demos](https://github.com/doccaz/eks-demos) | Demo scripts and manifests for Amazon EKS |
+| [dropbridge](https://github.com/doccaz/dropbridge) | Temporary web file server for customers behind strict firewalls and proxies: resumable parallel transfers, link-only access, bandwidth control and an admin file manager; built for Cloudflare Tunnel, with container and Kubernetes manifests |
 
 ### Security
 
