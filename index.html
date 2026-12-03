@@ -271,7 +271,7 @@
     <div class="card-footer"><span class="card-cta">Open tool →</span><span class="card-stack">TypeScript · React · Three.js</span></div>
   </a>
 
-  <a class="card" href="https://tagify3d.com/" target="_blank" rel="noopener" data-repo="tagify3d" data-updated="2026-12-02T23:44:47Z" data-social="custom" data-tags="web,fun">
+  <a class="card" href="https://tagify3d.com/" target="_blank" rel="noopener" data-repo="tagify3d" data-updated="2026-12-02T23:44:47Z" data-social="https://repository-images.githubusercontent.com/1369897892/4e50e19e-4708-4604-a2b1-5ac80e46925a" data-tags="web,fun">
     <div class="card-header">
       <div class="card-icon">🏷️</div>
       <div class="card-badges"><span class="type-pill type-web">live</span></div>
@@ -647,7 +647,7 @@
     <div class="card-footer"><span class="card-cta repo">View on GitHub →</span><span class="card-stack">Shell · YAML</span></div>
   </a>
 
-  <a class="card" href="https://github.com/doccaz/dropbridge" target="_blank" rel="noopener" data-updated="2026-12-03T00:01:29Z" data-social="custom" data-tags="kubernetes,linux,dev">
+  <a class="card" href="https://github.com/doccaz/dropbridge" target="_blank" rel="noopener" data-updated="2026-12-03T00:01:29Z" data-social="https://repository-images.githubusercontent.com/1479472622/502b19bd-6462-4844-b3a8-21c9424189d4" data-tags="kubernetes,linux,dev">
     <div class="card-header">
       <div class="card-icon">🌉</div>
       <div class="card-badges"><span class="type-pill type-repo">repo</span></div>
@@ -713,7 +713,7 @@
     <div class="card-footer"><span class="card-cta repo">View on GitHub →</span><span class="card-stack">Python</span></div>
   </a>
 
-  <a class="card" href="https://github.com/doccaz/kspacemouse" target="_blank" rel="noopener" data-updated="2026-12-03T19:50:38Z" data-social="custom" data-tags="linux,dev">
+  <a class="card" href="https://github.com/doccaz/kspacemouse" target="_blank" rel="noopener" data-updated="2026-12-03T19:50:38Z" data-social="https://repository-images.githubusercontent.com/1481403384/f7af61ab-aee6-45ef-a789-01a09a0d7ed2" data-tags="linux,dev">
     <div class="card-header">
       <div class="card-icon">🧊</div>
       <div class="card-badges"><span class="type-pill type-repo">repo</span></div>
@@ -845,7 +845,7 @@
   // Dates are each repo's last push (gh repo list ... pushedAt). Optional
   // data-repo overrides the repo name when the URL doesn't reveal it.
   // Ties go to the card that appears first. Social card = GitHub's own when the
-  // repo has a custom one (data-social="custom"), else a generic card drawn here.
+  // repo has a custom one (data-social=<image url>), else a generic card drawn here.
   (function renderFeatured() {
     const wrap = document.getElementById('featured-wrap');
     let latest = null;
@@ -866,10 +866,10 @@
 
     const imgBox = document.createElement('div');
     imgBox.className = 'featured-img';
-    if (latest.dataset.social === 'custom' && repo) {
-      // hand-made social preview set on the GitHub repo
+    if (latest.dataset.social) {
+      // hand-made social preview set on the GitHub repo (URL kept by update-dates.py)
       const img = document.createElement('img');
-      img.src = 'https://opengraph.githubassets.com/1/doccaz/' + encodeURIComponent(repo);
+      img.src = latest.dataset.social;
       img.alt = text('.card-name').textContent + ' social card';
       img.addEventListener('error', () => imgBox.replaceChildren(genericCard()), { once: true });
       imgBox.appendChild(img);

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Refresh every card's data-updated (last push) and data-social in index.html.
 
-data-social="custom" marks repos with a hand-made social preview on GitHub; the
-portal shows that image, and draws a generic card for the others.
+data-social="<url>" holds the hand-made social preview image of repos that have
+one (GitHub's openGraphImageUrl); the portal shows it, and draws a generic card
+for the others.
 
 Needs the GitHub CLI (`gh`) authenticated (locally, or GH_TOKEN in CI).
 Card -> repo: github.com/<owner>/<repo> and <owner>.github.io/<repo> URLs are
@@ -16,7 +17,7 @@ OWNER = "doccaz"
 INDEX = Path(__file__).resolve().parent.parent / "index.html"
 
 out = subprocess.run(
-    ["gh", "repo", "list", OWNER, "--limit", "1000", "--json", "name,pushedAt,usesCustomOpenGraphImage"],
+    ["gh", "repo", "list", OWNER, "--limit", "1000", "--json", "name,pushedAt,usesCustomOpenGraphImage,openGraphImageUrl"],
     capture_output=True, text=True, check=True).stdout
 repos = {r["name"]: r for r in json.loads(out)}
 
@@ -45,14 +46,14 @@ def update(m):
     if old.group(1) != pushed:
         print(f"{repo}: {old.group(1)} -> {pushed}")
         new = new.replace(old.group(0), f'data-updated="{pushed}"')
-    custom = repos[repo]["usesCustomOpenGraphImage"]
-    has = ' data-social="custom"' in new
-    if custom and not has:
-        print(f"{repo}: custom social card")
-        new = new.replace(f'data-updated="{pushed}"', f'data-updated="{pushed}" data-social="custom"')
-    elif has and not custom:
-        print(f"{repo}: no custom social card any more")
-        new = new.replace(' data-social="custom"', "")
+    r = repos[repo]
+    want = r["openGraphImageUrl"] if r["usesCustomOpenGraphImage"] else None
+    have = re.search(r' data-social="([^"]*)"', new)
+    if (have.group(1) if have else None) != want:
+        print(f"{repo}: social card -> {want or 'generic'}")
+        new = re.sub(r' data-social="[^"]*"', "", new)
+        if want:
+            new = new.replace(f'data-updated="{pushed}"', f'data-updated="{pushed}" data-social="{want}"')
     return new
 
 new_html = re.sub(r'<a class="card"[^>]*>', update, html)
