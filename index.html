@@ -118,9 +118,17 @@
     .featured-label::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--accent); animation:blink 2s ease-in-out infinite; }
     .featured { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); background:var(--surface); border:1px solid rgba(34,211,165,.3); border-radius:11px; overflow:hidden; text-decoration:none; color:inherit; transition:border-color .22s, transform .22s, box-shadow .22s; box-shadow:0 0 0 1px rgba(34,211,165,.04), 0 10px 40px rgba(34,211,165,.06); }
     .featured:hover { border-color:rgba(34,211,165,.6); transform:translateY(-3px); box-shadow:0 12px 36px rgba(34,211,165,.12),0 2px 8px rgba(0,0,0,.4); }
-    .featured-img { background:#0a111d; border-right:1px solid var(--border); display:flex; align-items:center; justify-content:center; min-height:220px; }
+    .featured-img { background:#0a111d; border-right:1px solid var(--border); display:flex; align-items:center; justify-content:center; min-height:220px; container-type:inline-size; }
     .featured-img img { display:block; width:100%; height:100%; object-fit:cover; aspect-ratio:2/1; }
-    .featured-img.noimg { font-size:3.4rem; background:radial-gradient(circle at 30% 30%,rgba(34,211,165,.12),transparent 70%),#0a111d; }
+    /* Generic social card, for repos without a custom one. Sized in cqw so it scales with the column. */
+    .gen { width:100%; height:100%; aspect-ratio:2/1; position:relative; display:flex; flex-direction:column; justify-content:center; gap:3.4cqw; padding:5cqw 6cqw 5cqw 7.5cqw; background:radial-gradient(circle at 12% 0%,rgba(34,211,165,.16),transparent 55%),radial-gradient(circle at 100% 100%,rgba(96,165,250,.10),transparent 50%),#070c14; }
+    .gen::before { content:''; position:absolute; left:0; top:0; bottom:0; width:1.1cqw; background:var(--gen-accent,var(--accent)); }
+    .gen-eyebrow { font-family:'Azeret Mono',monospace; font-size:3cqw; letter-spacing:.2em; text-transform:uppercase; color:var(--accent); }
+    .gen-eyebrow::before { content:'// '; opacity:.4; }
+    .gen-title { display:flex; align-items:center; gap:3cqw; }
+    .gen-icon { font-size:1.15em; line-height:1; }
+    .gen-name { font-family:'Azeret Mono',monospace; font-weight:700; line-height:1.1; overflow-wrap:anywhere; }
+    .gen-desc { font-size:3.8cqw; line-height:1.4; color:#8aa3bd; font-weight:300; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
     .featured-body { padding:28px 28px 24px; display:flex; flex-direction:column; gap:12px; }
     .featured-meta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
     .featured-date { font-family:'Azeret Mono',monospace; font-size:10px; letter-spacing:.08em; color:var(--muted); }
@@ -263,7 +271,7 @@
     <div class="card-footer"><span class="card-cta">Open tool →</span><span class="card-stack">TypeScript · React · Three.js</span></div>
   </a>
 
-  <a class="card" href="https://tagify3d.com/" target="_blank" rel="noopener" data-repo="tagify3d" data-updated="2026-12-02T23:44:47Z" data-tags="web,fun">
+  <a class="card" href="https://tagify3d.com/" target="_blank" rel="noopener" data-repo="tagify3d" data-updated="2026-12-02T23:44:47Z" data-social="custom" data-tags="web,fun">
     <div class="card-header">
       <div class="card-icon">🏷️</div>
       <div class="card-badges"><span class="type-pill type-web">live</span></div>
@@ -639,7 +647,7 @@
     <div class="card-footer"><span class="card-cta repo">View on GitHub →</span><span class="card-stack">Shell · YAML</span></div>
   </a>
 
-  <a class="card" href="https://github.com/doccaz/dropbridge" target="_blank" rel="noopener" data-updated="2026-12-03T00:01:29Z" data-tags="kubernetes,linux,dev">
+  <a class="card" href="https://github.com/doccaz/dropbridge" target="_blank" rel="noopener" data-updated="2026-12-03T00:01:29Z" data-social="custom" data-tags="kubernetes,linux,dev">
     <div class="card-header">
       <div class="card-icon">🌉</div>
       <div class="card-badges"><span class="type-pill type-repo">repo</span></div>
@@ -705,7 +713,7 @@
     <div class="card-footer"><span class="card-cta repo">View on GitHub →</span><span class="card-stack">Python</span></div>
   </a>
 
-  <a class="card" href="https://github.com/doccaz/kspacemouse" target="_blank" rel="noopener" data-updated="2026-12-03T19:19:59Z" data-tags="linux,dev">
+  <a class="card" href="https://github.com/doccaz/kspacemouse" target="_blank" rel="noopener" data-updated="2026-12-03T19:19:59Z" data-social="custom" data-tags="linux,dev">
     <div class="card-header">
       <div class="card-icon">🧊</div>
       <div class="card-badges"><span class="type-pill type-repo">repo</span></div>
@@ -836,8 +844,8 @@
   // Featured: the most recently updated card (data-updated, ISO timestamp).
   // Dates are each repo's last push (gh repo list ... pushedAt). Optional
   // data-repo overrides the repo name when the URL doesn't reveal it.
-  // Ties go to the card that appears first. Social card = cards/<repo>.png if
-  // present, else GitHub's repo preview (generated or custom), else the emoji.
+  // Ties go to the card that appears first. Social card = GitHub's own when the
+  // repo has a custom one (data-social="custom"), else a generic card drawn here.
   (function renderFeatured() {
     const wrap = document.getElementById('featured-wrap');
     let latest = null;
@@ -858,22 +866,36 @@
 
     const imgBox = document.createElement('div');
     imgBox.className = 'featured-img';
-    const fallback = () => {
-      imgBox.className = 'featured-img noimg';
-      imgBox.replaceChildren(text('.card-icon').textContent);
-    };
-    if (repo) {
+    if (latest.dataset.social === 'custom' && repo) {
+      // hand-made social preview set on the GitHub repo
       const img = document.createElement('img');
-      // cards/<repo>.png (scripts/make-cards.py) -> GitHub's own card -> emoji
-      img.src = 'cards/' + encodeURIComponent(repo) + '.png';
+      img.src = 'https://opengraph.githubassets.com/1/doccaz/' + encodeURIComponent(repo);
       img.alt = text('.card-name').textContent + ' social card';
-      img.addEventListener('error', () => {
-        img.addEventListener('error', fallback, { once: true });
-        img.src = 'https://opengraph.githubassets.com/1/doccaz/' + encodeURIComponent(repo);
-      }, { once: true });
+      img.addEventListener('error', () => imgBox.replaceChildren(genericCard()), { once: true });
       imgBox.appendChild(img);
     } else {
-      fallback();
+      imgBox.appendChild(genericCard());
+    }
+
+    // Generic social card (no custom one on GitHub): big icon, name and short blurb.
+    function genericCard() {
+      const nameText = text('.card-name').textContent;
+      const full = text('.card-desc').textContent;
+      let blurb = full.split(/(?<=[.!?])\s+/)[0];
+      if (blurb.length > 130) blurb = blurb.slice(0, 130).replace(/\s+\S*$/, '').replace(/[,;:\s]+$/, '') + '…';
+      const el = (cls, txt) => Object.assign(document.createElement('div'), { className: cls, textContent: txt });
+
+      const gen = el('gen');
+      if (!latest.querySelector('.type-web')) gen.style.setProperty('--gen-accent', 'var(--blue)');
+      const size = nameText.length <= 14 ? 8.5 : nameText.length <= 22 ? 6.6 : nameText.length <= 30 ? 5.2 : 4.4;
+      const name = el('gen-name', nameText);
+      name.style.fontSize = size + 'cqw';
+      const title = el('gen-title');
+      const icon = el('gen-icon', text('.card-icon').textContent);
+      icon.style.fontSize = (size + 1) + 'cqw';
+      title.append(icon, name);
+      gen.append(el('gen-eyebrow', 'doccaz / projects'), title, el('gen-desc', blurb));
+      return gen;
     }
 
     const body = document.createElement('div');

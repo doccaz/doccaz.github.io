@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Refresh every card's data-updated in index.html with its repo's last push.
+"""Refresh every card's data-updated (last push) and data-social in index.html.
+
+data-social="custom" marks repos with a hand-made social preview on GitHub; the
+portal shows that image, and draws a generic card for the others.
 
 Needs the GitHub CLI (`gh`) authenticated (locally, or GH_TOKEN in CI).
 Card -> repo: github.com/<owner>/<repo> and <owner>.github.io/<repo> URLs are
@@ -13,9 +16,9 @@ OWNER = "doccaz"
 INDEX = Path(__file__).resolve().parent.parent / "index.html"
 
 out = subprocess.run(
-    ["gh", "repo", "list", OWNER, "--limit", "1000", "--json", "name,pushedAt"],
+    ["gh", "repo", "list", OWNER, "--limit", "1000", "--json", "name,pushedAt,usesCustomOpenGraphImage"],
     capture_output=True, text=True, check=True).stdout
-pushed = {r["name"]: r["pushedAt"] for r in json.loads(out)}
+repos = {r["name"]: r for r in json.loads(out)}
 
 html = INDEX.read_text(encoding="utf-8")
 problems = []
@@ -30,18 +33,27 @@ def repo_of(tag):
 def update(m):
     tag = m.group(0)
     repo = repo_of(tag)
-    if repo not in pushed:
+    if repo not in repos:
         problems.append(f"no repo found for card: {tag[:90]}...")
         return tag
-    new = pushed[repo]
     old = re.search(r'data-updated="([^"]*)"', tag)
     if old is None:
         problems.append(f"card for {repo} has no data-updated")
         return tag
-    if old.group(1) != new:
-        print(f"{repo}: {old.group(1)} -> {new}")
-        return tag.replace(old.group(0), f'data-updated="{new}"')
-    return tag
+    new = tag
+    pushed = repos[repo]["pushedAt"]
+    if old.group(1) != pushed:
+        print(f"{repo}: {old.group(1)} -> {pushed}")
+        new = new.replace(old.group(0), f'data-updated="{pushed}"')
+    custom = repos[repo]["usesCustomOpenGraphImage"]
+    has = ' data-social="custom"' in new
+    if custom and not has:
+        print(f"{repo}: custom social card")
+        new = new.replace(f'data-updated="{pushed}"', f'data-updated="{pushed}" data-social="custom"')
+    elif has and not custom:
+        print(f"{repo}: no custom social card any more")
+        new = new.replace(' data-social="custom"', "")
+    return new
 
 new_html = re.sub(r'<a class="card"[^>]*>', update, html)
 if new_html != html:
