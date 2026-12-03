@@ -835,9 +835,9 @@
 
   // Featured: the most recently updated card (data-updated, ISO timestamp).
   // Dates are each repo's last push (gh repo list ... pushedAt). Optional
-    // data-repo overrides the repo name when the URL doesn't reveal it.
-    // Ties go to the card that appears first. Social card = GitHub's generated
-  // repo preview (or the custom one set in the repo's settings).
+  // data-repo overrides the repo name when the URL doesn't reveal it.
+  // Ties go to the card that appears first. Social card = cards/<repo>.png if
+  // present, else GitHub's repo preview (generated or custom), else the emoji.
   (function renderFeatured() {
     const wrap = document.getElementById('featured-wrap');
     let latest = null;
@@ -864,10 +864,13 @@
     };
     if (repo) {
       const img = document.createElement('img');
-      img.src = 'https://opengraph.githubassets.com/1/doccaz/' + encodeURIComponent(repo);
+      // cards/<repo>.png (scripts/make-cards.py) -> GitHub's own card -> emoji
+      img.src = 'cards/' + encodeURIComponent(repo) + '.png';
       img.alt = text('.card-name').textContent + ' social card';
-      img.loading = 'lazy';
-      img.addEventListener('error', fallback);
+      img.addEventListener('error', () => {
+        img.addEventListener('error', fallback, { once: true });
+        img.src = 'https://opengraph.githubassets.com/1/doccaz/' + encodeURIComponent(repo);
+      }, { once: true });
       imgBox.appendChild(img);
     } else {
       fallback();
