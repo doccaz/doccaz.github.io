@@ -73,6 +73,7 @@ Personal projects portal — a static GitHub Pages site listing all open source 
 | [linux-kb](https://github.com/doccaz/linux-kb) | Personal knowledge base of Linux scripts and recipes (bash, kvm, btrfs, network, ldap, salt, SUMA, and more) |
 | [keyring-setpass](https://github.com/doccaz/keyring-setpass) | Sets GNOME keyring passwords non-interactively for headless environments |
 | [kspacemouse](https://github.com/doccaz/kspacemouse) | Plasma-native control panel, tray daemon and per-application profiles for 3Dconnexion SpaceMouse devices: a System Settings module with a live 3D test view, motion and button settings, and profiles that follow the application you are working in, plus a built-in web bridge so Onshape and other browser CAD move with the puck. Built on spacenavd |
+| [dk61se-keymap-editor](https://github.com/doccaz/dk61se-keymap-editor) | Browser-based keymap and Fn-layer editor and flasher for the Dierya DK61SE (Sinowealth 8051), reverse-engineered from the firmware: arrows on the base layer, stock/arrows presets, byte-level change review and read-back-verified flashing |
 
 ### Fun & Hobby
 
